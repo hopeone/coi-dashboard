@@ -29,4 +29,4 @@ createServer(async (req,res)=>{
     res.writeHead(200,{'Content-Type':icon?'image/png':'application/json'})
     res.end(data)
   } catch { fail(502) }
-}).listen(port,'127.0.0.1',()=>console.log('COI Dashboard 1.0.1  http://127.0.0.1:'+port))
+}).listen(port,'127.0.0.1',()=>console.log('COI Dashboard 1.0.2  http://127.0.0.1:'+port))

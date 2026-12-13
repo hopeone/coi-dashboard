@@ -37,7 +37,11 @@ table{width:100%;border-spacing:0;white-space:nowrap;text-align:right;font-varia
 th,td{padding:6px 12px;border-bottom:1px solid #303235}
 tbody tr{height:44px}
 th{position:sticky;top:0;background:#282a2d;z-index:1;font-size:calc(15px * var(--font-scale));font-weight:600}
-th:nth-child(2){text-align:left}
+th:nth-child(2),th:nth-child(4){text-align:left}
+th .sort{border:0;background:none;padding:0;color:inherit;font-size:inherit;font-weight:inherit}
+th .sort:hover,th .sort.active{color:var(--gold)}
+.sort-indicator{display:inline-block;min-width:1em;margin-left:3px}
+.storage-header{display:flex;align-items:center;gap:4px}
 td:nth-child(4){font-size:.85rem;color:#ced0d2}
 .active,tr[data-id]:hover{background:#343027}
 .active td:first-child{box-shadow:inset 3px 0 var(--gold)}
@@ -46,12 +50,14 @@ td:nth-child(4){font-size:.85rem;color:#ced0d2}
 .name{font-weight:bold;font-size:calc(17px * var(--font-scale))}
 img{width:28px;height:28px;object-fit:contain}
 td:nth-child(3) strong{font-size:calc(18px * var(--font-scale))}
-td:nth-child(4){font-size:calc(16px * var(--font-scale))}
+td:nth-child(4){font-size:calc(16px * var(--font-scale));text-align:left;line-height:1.15}
+.storage-values{display:flex;align-items:center;white-space:nowrap}
 td:nth-child(5),td:nth-child(6),td:nth-child(7){font-size:calc(17px * var(--font-scale))}
 td:nth-child(8){font-size:calc(16px * var(--font-scale))}
-.meter{display:inline-block;width:clamp(90px,9vw,140px);height:6px;background:#45474a;margin-right:6px;vertical-align:middle}
+.storage-meter{display:flex;align-items:center;gap:4px;margin-top:2px;width:212px}
+.meter{display:block;flex:0 0 160px;width:160px;height:6px;background:#45474a}
 .meter i,.chart i{display:block;background:var(--gold);height:100%}
-.storage-rate{font-size:calc(14px * var(--font-scale));font-variant-numeric:tabular-nums}
+.storage-rate{width:48px;font-size:calc(14px * var(--font-scale));font-variant-numeric:tabular-nums;text-align:right}
 #empty{text-align:center}
 #empty:empty{display:none}
 .title img{width:46px;height:46px}

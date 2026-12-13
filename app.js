@@ -12,6 +12,22 @@ let data = [], session, selected, timer, busy = false, revision = 0
 // 글자 크기는 화면 배율만 조정하고, 표의 데이터 처리·레이아웃 구조에는 영향을 주지 않습니다.
 function applyFontSize(){ document.body.dataset.fontSize=$('fontSize').value }
 applyFontSize()
+// 상단 메뉴의 기존 정렬 이름을 실제 데이터 필드와 연결합니다. low는 quantity의 오름차순입니다.
+const sortField = {name:'name',quantity:'quantity',low:'quantity',stored:'stored',cap:'cap',prod:'prod',use:'use',net:'net',eta:'eta',ratio:'ratio'}
+const defaultDirection = order => ['name','low','eta'].includes(order)?'asc':'desc'
+let sortKey = sortField[prefs.order] || prefs.sortKey || 'name'
+let sortDirection = prefs.sortDirection==='asc'||prefs.sortDirection==='desc'?prefs.sortDirection:defaultDirection(prefs.order||'name')
+function saveSort(){
+  prefs.sortKey=sortKey
+  prefs.sortDirection=sortDirection
+  prefs.order=sortKey==='quantity'?(sortDirection==='asc'?'low':'quantity'):sortKey
+  $('order').value=prefs.order
+}
+function setSortFromMenu(){
+  sortKey=sortField[$('order').value]||'name'
+  sortDirection=defaultDirection($('order').value)
+  saveSort()
+}
 for(const id of fields){
   const el = $(id), key = el.type==='checkbox'?'checked':'value'
   if(typeof prefs[id]===typeof el[key] && (!el.options || [...el.options].some(o=>o.value===prefs[id]))) el[key]=prefs[id]
@@ -20,6 +36,7 @@ for(const id of fields){
     save()
     if(id==='interval') schedule()
     else if(id==='fontSize') applyFontSize()
+    else if(id==='order') { setSortFromMenu(); render() }
     else render()
   }
 }
@@ -87,14 +104,23 @@ async function refresh(){
 function render(update=false){
   const open=data.filter(p=>p.isUnlocked)
   $('summary').innerHTML=[['전체 자원',data.length],['연구 완료',open.length],['재고 부족',open.filter(p=>p.danger).length],['즐겨찾기',data.filter(p=>pins.has(p.id)).length]].map(([label,n])=>`<div>${label}<strong>${data.length?n:'—'}</strong></div>`).join('')
-  const q=$('query').value.trim().toLowerCase(), k=$('kind').value, order=$('order').value
+  const q=$('query').value.trim().toLowerCase(), k=$('kind').value
   const list=data.filter(p=>(!k||p.kind===k)&&($('locked').checked||p.isUnlocked)&&
     ($('zero').checked||p.quantity!==0)&&(!$('stars').checked||pins.has(p.id))&&p.name.toLowerCase().includes(q))
-  function rank(p){
-    const v=order==='low'?p.quantity:p[order]
-    return valid(v)?(['low','eta'].includes(order)?v:-v):Infinity
+  function compare(a,b){
+    if(sortKey==='name'){
+      const result=a.name.localeCompare(b.name,'ko')
+      return sortDirection==='desc'?-result:result
+    }
+    const av=a[sortKey], bv=b[sortKey]
+    if(!valid(av)&&!valid(bv)) return 0
+    if(!valid(av)) return 1
+    if(!valid(bv)) return -1
+    const result=av-bv
+    return sortDirection==='desc'?-result:result
   }
-  list.sort((a,b)=>pins.has(b.id)-pins.has(a.id)||rank(a)-rank(b)||a.name.localeCompare(b.name,'ko'))
+  const scroller=document.querySelector('.scroll'), scrollTop=scroller.scrollTop, scrollLeft=scroller.scrollLeft
+  list.sort((a,b)=>pins.has(b.id)-pins.has(a.id)||compare(a,b)||a.name.localeCompare(b.name,'ko'))
   $('count').textContent='자원 목록 · '+list.length
   $('empty').textContent=list.length?'':data.length?'조건에 맞는 자원이 없습니다.':'게임 API 연결을 기다리고 있습니다.'
   const current=list.find(p=>p.id===selected)||list[0]
@@ -104,18 +130,32 @@ function render(update=false){
   const focusId=focus.closest('tr')?.dataset.id
   $('rows').innerHTML=list.map(p=>{
     const pinned=pins.has(p.id)
-    const bar=valid(p.ratio)?`<div class="meter"><i style="width:${Math.min(100,Math.max(0,p.ratio))}%"></i></div><span class="storage-rate">${num(p.ratio)}%</span>`:''
+    const bar=valid(p.ratio)?`<div class="storage-meter"><div class="meter"><i style="width:${Math.min(100,Math.max(0,p.ratio))}%"></i></div><span class="storage-rate">${num(p.ratio)}%</span></div>`:''
     const eta=valid(p.eta)?(p.danger?'⚠ 부족 ':'')+(p.quantity===0?'소진':p.eta<0.01?'0.01개월 미만':num(p.eta)+'개월'):valid(p.net)&&valid(p.quantity)?'유지':'—'
     return `<tr data-id="${esc(p.id)}" class="${selected===p.id?'active':''}">
     <td><button class="pin" aria-label="${esc(p.name)} 고정" aria-pressed="${pinned}">${pinned?'★':'☆'}</button></td>
     <td><button class="name">${icon(p)}${esc(p.name)}${p.isUnlocked?'':' · 미연구'}</button></td>
-    <td><strong>${num(p.quantity)}</strong></td><td>${num(p.stored)} / ${num(p.cap)}<br>${bar}</td>
+    <td><strong>${num(p.quantity)}</strong></td><td><div class="storage-values"><span>${num(p.stored)}</span><span> / </span><span>${num(p.cap)}</span></div>${bar}</td>
     <td>${num(p.prod)}</td><td>${num(p.use)}</td><td class="${p.net<0?'down':p.net>0?'up':''}">${p.net>0?'+':''}${num(p.net)}</td>
     <td class="${p.danger?'down':''}">${eta}</td></tr>`
   }).join('')
+  scroller.scrollTop=scrollTop; scroller.scrollLeft=scrollLeft
+  document.querySelectorAll('th .sort').forEach(button=>{
+    const active=button.dataset.sort===sortKey
+    button.classList.toggle('active',active)
+    button.querySelector('.sort-indicator').textContent=active?(sortDirection==='desc'?' ▼':' ▲'):''
+    button.setAttribute('aria-sort',active?(sortDirection==='desc'?'descending':'ascending'):'none')
+  })
   if(focusId) [...$('rows').rows].find(row=>row.dataset.id===focusId)?.querySelector('.'+focus.className)?.focus({preventScroll:true})
   if(changed) { revision++; $('detail').textContent=current?'상세 정보 조회 중':'자원을 선택해 주세요.' }
   if(current&&(changed||update)) details(current)
+}
+document.querySelector('table thead').onclick=e=>{
+  const button=e.target.closest('.sort')
+  if(!button) return
+  sortDirection=sortKey===button.dataset.sort?(sortDirection==='desc'?'asc':'desc'):'desc'
+  sortKey=button.dataset.sort
+  saveSort(); save(); render()
 }
 $('rows').onclick=e=>{
   const id=e.target.closest('tr')?.dataset.id
