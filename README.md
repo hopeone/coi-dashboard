@@ -1,4 +1,4 @@
-# COI Dashboard v1.0.0
+# COI Dashboard v1.0.1
 
 게임에서 세이브를 열고 Web API가 localhost의 3073 포트에서 실행 중인지 확인합니다. 다른 출처 허용 설정은 변경할 필요가 없습니다.
 

@@ -4,11 +4,14 @@ for(const [id,name] of Object.entries(kinds)) $('kind').add(new Option(name,id))
 // 부족 경고 기준(게임 개월). 기본 갱신 초와 선택지는 index.html의 interval에서 수정합니다.
 const warningMonths = 1
 document.getElementById('threshold').textContent=warningMonths
-const fields = ['kind','order','stars','locked','zero','interval','query']
+const fields = ['kind','order','stars','locked','zero','interval','query','fontSize']
 let prefs = {}
 try { prefs = JSON.parse(localStorage.getItem('coi-v1')) || {} } catch {}
 const pins = new Set(Array.isArray(prefs.pins)?prefs.pins:[])
 let data = [], session, selected, timer, busy = false, revision = 0
+// 글자 크기는 화면 배율만 조정하고, 표의 데이터 처리·레이아웃 구조에는 영향을 주지 않습니다.
+function applyFontSize(){ document.body.dataset.fontSize=$('fontSize').value }
+applyFontSize()
 for(const id of fields){
   const el = $(id), key = el.type==='checkbox'?'checked':'value'
   if(typeof prefs[id]===typeof el[key] && (!el.options || [...el.options].some(o=>o.value===prefs[id]))) el[key]=prefs[id]
@@ -16,9 +19,11 @@ for(const id of fields){
     prefs[id]=el[key]
     save()
     if(id==='interval') schedule()
+    else if(id==='fontSize') applyFontSize()
     else render()
   }
 }
+applyFontSize()
 function save(){
   try { localStorage.setItem('coi-v1',JSON.stringify({...prefs,pins:[...pins]})) }
   catch { $('time').title='환경설정 저장 실패' }
@@ -99,7 +104,7 @@ function render(update=false){
   const focusId=focus.closest('tr')?.dataset.id
   $('rows').innerHTML=list.map(p=>{
     const pinned=pins.has(p.id)
-    const bar=valid(p.ratio)?`<div class="meter"><i style="width:${Math.min(100,Math.max(0,p.ratio))}%"></i></div>${num(p.ratio)}%`:''
+    const bar=valid(p.ratio)?`<div class="meter"><i style="width:${Math.min(100,Math.max(0,p.ratio))}%"></i></div><span class="storage-rate">${num(p.ratio)}%</span>`:''
     const eta=valid(p.eta)?(p.danger?'⚠ 부족 ':'')+(p.quantity===0?'소진':p.eta<0.01?'0.01개월 미만':num(p.eta)+'개월'):valid(p.net)&&valid(p.quantity)?'유지':'—'
     return `<tr data-id="${esc(p.id)}" class="${selected===p.id?'active':''}">
     <td><button class="pin" aria-label="${esc(p.name)} 고정" aria-pressed="${pinned}">${pinned?'★':'☆'}</button></td>

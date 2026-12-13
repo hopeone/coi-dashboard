@@ -1,5 +1,10 @@
 /* 테마 색상과 기본 글자 크기. 표의 높이는 아래 .scroll에서 조절합니다. */
-:root{color-scheme:dark;--gold:#e6c687;--panel:#1c1e21;--line:#343638;--muted:#b1b4ba;font:14px/1.5 "Malgun Gothic",sans-serif;color:#eee;background:#111315}
+:root{color-scheme:dark;--gold:#e6c687;--panel:#1c1e21;--line:#343638;--muted:#b1b4ba;--font-scale:1;font:14px/1.5 "Malgun Gothic",sans-serif;color:#eee;background:#111315}
+/* 기본값은 '크게'입니다. 화면 전체의 글자 크기를 바꾸며 저장·생산 데이터는 변경하지 않습니다. */
+body[data-font-size="small"]{--font-scale:.86}
+body[data-font-size="normal"]{--font-scale:.94}
+body[data-font-size="large"]{--font-scale:1}
+body[data-font-size="xlarge"]{--font-scale:1.12}
 *{box-sizing:border-box}
 body{margin:0}
 header,.controls,.filters,.caption,.title,h3,.source,label,.name{display:flex;align-items:center;gap:12px}
@@ -29,18 +34,24 @@ label{gap:4px}
 .caption,aside{padding:18px}
 .scroll{overflow:auto;max-height:max(380px,calc(100vh - 345px));border-radius:0 0 12px 12px}
 table{width:100%;border-spacing:0;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
-th,td{padding:9px 12px;border-bottom:1px solid #303235}
-th{position:sticky;top:0;background:#282a2d;z-index:1}
+th,td{padding:6px 12px;border-bottom:1px solid #303235}
+tbody tr{height:44px}
+th{position:sticky;top:0;background:#282a2d;z-index:1;font-size:calc(15px * var(--font-scale));font-weight:600}
 th:nth-child(2){text-align:left}
 td:nth-child(4){font-size:.85rem;color:#ced0d2}
 .active,tr[data-id]:hover{background:#343027}
 .active td:first-child{box-shadow:inset 3px 0 var(--gold)}
 .pin,.name{border:none;background:none;padding:0}
 .pin{font-size:1.4rem;color:#969a9e}
-.name{font-weight:bold}
-img{width:34px;height:34px;object-fit:contain}
-.meter{display:inline-block;width:48px;height:5px;background:#45474a;margin-right:6px;vertical-align:middle}
+.name{font-weight:bold;font-size:calc(17px * var(--font-scale))}
+img{width:28px;height:28px;object-fit:contain}
+td:nth-child(3) strong{font-size:calc(18px * var(--font-scale))}
+td:nth-child(4){font-size:calc(16px * var(--font-scale))}
+td:nth-child(5),td:nth-child(6),td:nth-child(7){font-size:calc(17px * var(--font-scale))}
+td:nth-child(8){font-size:calc(16px * var(--font-scale))}
+.meter{display:inline-block;width:clamp(90px,9vw,140px);height:6px;background:#45474a;margin-right:6px;vertical-align:middle}
 .meter i,.chart i{display:block;background:var(--gold);height:100%}
+.storage-rate{font-size:calc(14px * var(--font-scale));font-variant-numeric:tabular-nums}
 #empty{text-align:center}
 #empty:empty{display:none}
 .title img{width:46px;height:46px}

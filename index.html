@@ -4,6 +4,7 @@
 <header><strong><b>◈ COI</b> 자원 대시보드</strong><span id="game"></span>
 <div class="controls"><span id="status" role="status">연결 중</span><span id="time">갱신 전</span>
 <select id="interval" aria-label="자동 갱신 주기"><option value="3">3초마다</option><option value="5">5초마다</option><option value="10">10초마다</option><option value="30">30초마다</option></select>
+<select id="fontSize" aria-label="글자 크기"><option value="small">작게</option><option value="normal">보통</option><option value="large" selected>크게</option><option value="xlarge">아주 크게</option></select>
 <button id="full">전체 화면</button></div></header>
 <main>
 <div id="summary"></div>
@@ -20,6 +21,6 @@
 <div class="scroll"><table><thead><tr><th>고정</th><th>자원</th><th>현재 재고</th><th>보관량 / 용량</th><th>생산</th><th>소비</th><th>순생산</th><th>예상 고갈</th></tr></thead><tbody id="rows"></tbody></table><p id="empty"></p></div></section>
 <aside id="detail">자원을 선택해 주세요.</aside>
 </div>
-<footer>지난달 순소비가 이어진다고 가정한 게임 내 예상 시간입니다. <span id="threshold"></span>개월 이내 고갈 시 부족으로 표시합니다.　— 데이터 없음 또는 계산 불가　·　v1.0.0</footer>
+<footer>지난달 순소비가 이어진다고 가정한 게임 내 예상 시간입니다. <span id="threshold"></span>개월 이내 고갈 시 부족으로 표시합니다.　— 데이터 없음 또는 계산 불가　·　v1.0.1</footer>
 </main><script src="/app.js"></script></html>
 
