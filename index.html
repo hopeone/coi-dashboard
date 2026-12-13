@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>COI 자원 대시보드</title><link rel="stylesheet" href="/style.css">
+<header><strong><b>◈ COI</b> 자원 대시보드</strong><span id="game"></span>
+<div class="controls"><span id="status" role="status">연결 중</span><span id="time">갱신 전</span>
+<select id="interval" aria-label="자동 갱신 주기"><option value="3">3초마다</option><option value="5">5초마다</option><option value="10">10초마다</option><option value="30">30초마다</option></select>
+<button id="full">전체 화면</button></div></header>
+<main>
+<div id="summary"></div>
+<div class="filters">
+<input type="search" id="query" placeholder="자원 이름 검색" aria-label="자원 이름 검색">
+<select id="kind" aria-label="분류"><option value="">모든 분류</option></select>
+<select id="order" aria-label="정렬"><option value="name">이름순</option><option value="quantity">재고 많은 순</option><option value="low">재고 적은 순</option><option value="net">순생산 높은 순</option><option value="eta">고갈 임박순</option><option value="ratio">사용률 높은 순</option></select>
+<label><input id="stars" type="checkbox"> 즐겨찾기만</label>
+<label><input id="locked" type="checkbox"> 미연구 포함</label>
+<label><input id="zero" type="checkbox" checked> 재고 0 포함</label>
+</div>
+<div class="layout">
+<section><div class="caption"><strong id="count">자원 목록</strong><small>생산·소비는 지난달 기준</small></div>
+<div class="scroll"><table><thead><tr><th>고정</th><th>자원</th><th>현재 재고</th><th>보관량 / 용량</th><th>생산</th><th>소비</th><th>순생산</th><th>예상 고갈</th></tr></thead><tbody id="rows"></tbody></table><p id="empty"></p></div></section>
+<aside id="detail">자원을 선택해 주세요.</aside>
+</div>
+<footer>지난달 순소비가 이어진다고 가정한 게임 내 예상 시간입니다. <span id="threshold"></span>개월 이내 고갈 시 부족으로 표시합니다.　— 데이터 없음 또는 계산 불가　·　v1.0.0</footer>
+</main><script src="/app.js"></script></html>
+
